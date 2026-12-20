@@ -6,6 +6,7 @@ import './index.css'
 const year = new Date().getFullYear()
 const github = 'https://github.com/drjam2005'
 const projects = [
+  ['CounterChess', 'Networked chess', 'C', 'The board flips after every move, and pieces can randomly change roles. My team and I built the chess engine from scratch in C and connected the players through a client-server system.', '/counterchess.png'],
   ['myCanvas', 'Drawing app', 'C++', 'A work in progress built with raylib and SDL3. The project includes build options for Windows and Unix.'],
   ['Tapr', 'Rhythm game', 'C', 'Pick a song and play along to its beatmap. Tapr uses raylib for graphics and input.'],
   ['Cuber', 'Offline virtual cube', 'C++', 'I built Cuber to practice offline with the same keyboard moves I use on csTimer’s virtual cube.'],
@@ -47,13 +48,38 @@ function ScrollGraphic() {
     const el = rail.current
     const nodes = el.querySelectorAll("ellipse")
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+    const orbit = el.querySelector(".orbit")
+    const project = document.getElementById("CounterChess")
+    let spin = null
     let frame
-    function update() {
+    let phase = 0
+    let previousTime
+    function update(time = performance.now()) {
       frame = null
       const distance = document.documentElement.scrollHeight - innerHeight
       const progress = Math.max(0, Math.min(1, scrollY / Math.max(1, distance)))
       el.style.setProperty('--progress', progress)
-      morph(nodes, reduced.matches ? 0 : progress)
+      const { top, bottom } = project.getBoundingClientRect()
+      const inside = top <= innerHeight / 2 && bottom > innerHeight / 2
+      // Scroll selects the direction. Time drives the reversible 1.2s morph.
+      const elapsed = Math.max(0, time - (previousTime ?? time))
+      const target = inside && !reduced.matches ? 1 : 0
+      phase = reduced.matches ? 0 : Math.max(0, Math.min(1, phase + (inside ? elapsed : -elapsed) / 1200))
+      previousTime = phase === target ? undefined : time
+      if (phase !== target) schedule()
+      const chess = phase * phase * (3 - 2 * phase)
+      // Freeze the idle spin and unwind it while the pawn forms.
+      if (chess && spin === null) {
+        orbit.style.animationPlayState = "paused"
+        const matrix = new DOMMatrix(getComputedStyle(orbit).transform)
+        spin = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI
+      } else if (!chess && spin !== null) {
+        orbit.style.animationPlayState = ""
+        spin = null
+      }
+      orbit.style.rotate = `${-(spin ?? 0) * chess}deg`
+      el.style.setProperty("--chess", chess)
+      morph(nodes, reduced.matches ? 0 : progress, chess)
     }
     function schedule() {
       frame ??= requestAnimationFrame(update)
@@ -121,9 +147,9 @@ export default function App() {
         </section>
         <section id="work">
           <h2>Selected work</h2>
-          {projects.map(([name, type, language, description], index) => (
-            <div key={name}>
-            <details>
+          {projects.map(([name, type, language, description, preview], index) => (
+            <div key={name} id={name}>
+            <details open={Boolean(preview)}>
               <summary>
                 <small>0{index + 1}</small>
                 <span className="name">{name}</span>
@@ -132,6 +158,10 @@ export default function App() {
                 <span data-magnet aria-hidden="true"><span className="plus"/></span>
               </summary>
               <div className="description">
+                {preview && (
+                  <img className="preview" src={preview} width="1025" height="681"
+                    alt="CounterChess gameplay screenshot" loading="lazy"/>
+                )}
                 <p>{description}</p>
                 <a href={github + '/' + name}>View {name} on GitHub <Arrow/></a>
               </div>
