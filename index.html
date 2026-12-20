@@ -1,8 +1,15 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>drjam.dev</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="James (drjam), a software developer building drawing tools and rhythm games in C and C++." />
+    <title>James (drjam) — Software Developer</title>
+    <script>
+      let theme
+      try { theme = localStorage.getItem('theme') } catch {}
+      document.documentElement.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    </script>
   </head>
   <body>
     <div id="root"></div>
