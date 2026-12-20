@@ -105,7 +105,6 @@ export default function App() {
           <div>
             <small>Software developer</small>
             <h1>Hi, I’m <em>James.</em></h1>
-            <div className="status">Open to software development roles</div>
             <a className="jump" href="#work">View projects <span aria-hidden="true">↓</span></a>
           </div>
         </section>
